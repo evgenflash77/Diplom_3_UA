@@ -1,5 +1,7 @@
-package test_login;
+package test.auth;
 
+import io.qameta.allure.Step;
+import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -8,14 +10,14 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 
-import page_objects.DriverFactory; // Подключаем фабрику драйверов
-import page_objects.pages.LoginPage;
-import page_objects.pages.RegisterPage;
-import page_objects.pages.PageProfile;
-import page_objects.UrlNavigate;
-import page_objects.createuser.UserApiClient;
+import stellaburger.ua.DriverFactory;
+import stellaburger.ua.pages.LoginPage;
+import stellaburger.ua.pages.RegisterPage;
+import stellaburger.ua.pages.PageProfile;
+import stellaburger.ua.UrlNavigate;
+import stellaburger.ua.createuser.UserApiClient;
 
-public class RegisterLoginTest {
+public class AuthFromRegistrationPageTest {
 
     private WebDriver driver;
     private String testEmail;
@@ -32,7 +34,7 @@ public class RegisterLoginTest {
         testEmail = "test_reg_" + System.currentTimeMillis() + "@example.com";
         testPassword = "password123";
         testName = "Test User";
-        userCreated = false; // создаём через форму, а не API
+        userCreated = false;
     }
 
     @After
@@ -40,7 +42,6 @@ public class RegisterLoginTest {
         if (driver != null) {
             driver.quit();
         }
-        // Пытаемся удалить пользователя через API
         if (!userCreated) {
             try {
                 userApiClient.deleteUser(testEmail);
@@ -51,55 +52,58 @@ public class RegisterLoginTest {
     }
 
     @Test
+    @DisplayName("TC-001: Регистрация и вход через форму (Chrome)")
     public void testLoginViaRegisterForm_Chrome() {
-        // Используем DriverFactory вместо WebDriverManager
         driver = DriverFactory.getDriver("chrome");
         urlNavigate = new UrlNavigate(driver);
         runScenario();
     }
 
     @Test
+    @DisplayName("TC-002: Регистрация и вход через форму (Yandex)")
     public void testLoginViaRegisterForm_Yandex() {
-        // Используем DriverFactory вместо ручной настройки
         driver = DriverFactory.getDriver("yandex");
         urlNavigate = new UrlNavigate(driver);
         runScenario();
     }
 
+    @Step("Сценарий: Регистрация и последующий вход в систему")
     private void runScenario() {
-        // 1. Открываем главную страницу
-        driver.get(BASE_URL);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 
-        // 2. Кликаем «Войти в аккаунт» (с главной страницы)
+        // 1. Главная → Клик «Войти в аккаунт»
+        driver.get(BASE_URL);
         urlNavigate.fromHomeToLogin();
 
-        // 3. Кликаем ссылку «Зарегистрироваться» (уже с страницы логина)
+        // 2. Страница ЛОГИНА → Клик ссылки «Зарегистрироваться»
         RegisterPage registerPage = new RegisterPage(driver);
         registerPage.clickRegistrationLink();
 
-        // 4. Заполняем форму регистрации
-        registerPage.enterName(testName);
-        registerPage.enterEmail(testEmail);
-        registerPage.enterPassword(testPassword);
+        // 3. Страница ФОРМЫ → Заполняем данные
+        registerPage.fillRegistrationForm(testName, testEmail, testPassword);
 
-        // 5. Отправляем форму — кликаем «Зарегистрироваться» внутри формы
-        registerPage.clickRegister();
+        // 4. Страница ФОРМЫ → Клик кнопки «Зарегистрироваться»
+        registerPage.submitRegistration();
 
-        // 6. Ждём перехода на страницу логина (после успешной регистрации)
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+        // 5. Ждём редирект на страницу логина после регистрации
         wait.until(ExpectedConditions.urlContains("/login"));
 
-        // 7. Логинимся (вводим те же данные, что и при регистрации)
+        // 6. Страница ЛОГИНА → Входим в систему
         LoginPage loginPage = new LoginPage(driver);
         loginPage.enterEmail(testEmail);
         loginPage.enterPassword(testPassword);
         loginPage.clickSubmit();
 
-        // 8. Ждём кнопку «Оформить заказ» на странице профиля
+        // 7. ГЛАВНЫЙ ШАГ: Ждём появления кнопки «Оформить заказ»
+        // Это доказывает, что вход успешен, даже если URL не изменился.
         PageProfile profilePage = new PageProfile(driver);
+
+        // Используем тот же надежный паттерн, что и в рабочем тесте:
         wait.until(ExpectedConditions.visibilityOf(profilePage.getOrderButton()));
 
-        // 9. Ассерт: проверяем, что кнопка видна
+        // 8. Финальная проверка (дублирующая, но для ясности)
         assert profilePage.isOrderButtonVisible() : "Кнопка 'Оформить заказ' не найдена. Вход не выполнен.";
+
+        System.out.println("✅ Тест пройден успешно! Кнопка 'Оформить заказ' найдена.");
     }
 }

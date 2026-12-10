@@ -1,4 +1,4 @@
-package page_objects;
+package stellaburger.ua;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -9,17 +9,18 @@ public class DriverFactory {
     public static WebDriver getDriver(String browserName) {
         switch (browserName.toLowerCase()) {
             case "yandex":
-                String yandexDriverPath = "C:/Users/Flash/Desktop/TESTIROVCHIK/Java/Diplom_UA/drivers/yandexdriver.exe";
-                System.setProperty("webdriver.chrome.driver", yandexDriverPath);
-
                 ChromeOptions yandexOptions = new ChromeOptions();
+                // Указываем путь к исполняемому файлу Яндекс Браузера
                 yandexOptions.setBinary("C:/Program Files/Yandex/YandexBrowser/Application/browser.exe");
+                // КРИТИЧЕСКИ ВАЖНО: скрывает факт автоматизации, иначе сайт закроет окно
+                yandexOptions.addArguments("--disable-blink-features=AutomationControlled");
                 return new ChromeDriver(yandexOptions);
 
             case "chrome":
-                String chromeDriverPath = "C:/Users/Flash/Desktop/TESTIROVCHIK/Java/Diplom_UA/drivers/chromedriver.exe";
-                System.setProperty("webdriver.chrome.driver", chromeDriverPath);
-                return new ChromeDriver();
+                ChromeOptions chromeOptions = new ChromeOptions();
+                // Тоже скрываем автоматизацию для Chrome
+                chromeOptions.addArguments("--disable-blink-features=AutomationControlled");
+                return new ChromeDriver(chromeOptions);
 
             default:
                 throw new IllegalArgumentException("Неизвестный браузер: " + browserName);
