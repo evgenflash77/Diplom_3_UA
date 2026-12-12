@@ -1,87 +1,104 @@
 package stellaburger.ua.pages;
 
-import org.openqa.selenium.By;
+import io.qameta.allure.Step;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import java.time.Duration;
 
-import stellaburger.ua.data.PageLocators;
+import java.time.Duration;
 
 public class RegisterPage {
     private final WebDriver driver;
 
+    // Локаторы теперь объявлены как поля с @FindBy
+    @FindBy(xpath = "//a[@href='/register']")
+    private WebElement registrationLink;
+
+    @FindBy(xpath = "//a[@class='Auth_link__1fOlj' and text()='Войти']")
+    private WebElement loginButton;
+
+    @FindBy(xpath = "//button[contains(@class, 'button_button__33qZ0') and contains(@class, 'button_button_type_primary__1O7Bx')]")
+    private WebElement submitButton;
+
+    @FindBy(xpath = "//label[contains(text(), 'Имя')]/following-sibling::input[1]")
+    private WebElement nameField;
+
+    @FindBy(xpath = "//label[contains(text(), 'Email')]/following-sibling::input[1]")
+    private WebElement emailField;
+
+    @FindBy(xpath = "//label[contains(text(), 'Пароль')]/following-sibling::input[1]")
+    private WebElement passwordField;
+
+    @FindBy(xpath = "//p[contains(@class, 'input__error') and contains(@class, 'text_type_main-default')]")
+    private WebElement errorMessageElement;
+
     public RegisterPage(WebDriver driver) {
         this.driver = driver;
+        // Инициализируем все поля с @FindBy
+        PageFactory.initElements(driver, this);
     }
-
-    // --- МЕТОДЫ ДЛЯ НАВИГАЦИИ (Переход и возврат) ---
 
     /**
      * Клик по ссылке «Зарегистрироваться» НА СТРАНИЦЕ ЛОГИНА.
-     * Ведёт на форму регистрации.
      */
+    @Step("Клик по ссылке «Зарегистрироваться»")
     public void clickRegistrationLink() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.REGISTRATION_LINK)
-        )).click();
+        wait.until(ExpectedConditions.elementToBeClickable(registrationLink)).click();
     }
 
     /**
      * Клик по кнопке «Войти» на странице регистрации.
-     * Позволяет вернуться на страницу логина.
      */
+    @Step("Клик по кнопке «Войти» на странице регистрации")
     public void clickLoginButton() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.REGISTRATION_LOGIN_BUTTON)
-        )).click();
+        wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
     }
-
-    // --- МЕТОДЫ ДЛЯ ОТПРАВКИ ДАННЫХ (Твои основные методы) ---
 
     /**
      * Клик по кнопке «Зарегистрироваться» НА СТРАНИЦЕ ФОРМЫ.
-     * Отправляет данные.
      */
+    @Step("Отправка формы регистрации")
     public void clickRegister() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.REGISTRATION_FORM_SUBMIT_BUTTON)
-        )).click();
+        wait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
     }
 
-    // --- МЕТОДЫ ДЛЯ ВВОДА ДАННЫХ (Твои основные методы) ---
-
+    /**
+     * Ввод имени.
+     */
+    @Step("Ввод имени: {name}")
     public void enterName(String name) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath(PageLocators.REGISTRATION_NAME_FIELD)
-        )).sendKeys(name);
+        wait.until(ExpectedConditions.visibilityOf(nameField)).sendKeys(name);
     }
 
+    /**
+     * Ввод email.
+     */
+    @Step("Ввод email: {email}")
     public void enterEmail(String email) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath(PageLocators.REGISTRATION_EMAIL_FIELD)
-        )).sendKeys(email);
+        wait.until(ExpectedConditions.visibilityOf(emailField)).sendKeys(email);
     }
 
+    /**
+     * Ввод пароля.
+     */
+    @Step("Ввод пароля")
     public void enterPassword(String password) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath(PageLocators.REGISTRATION_PASSWORD_FIELD)
-        )).sendKeys(password);
+        wait.until(ExpectedConditions.visibilityOf(passwordField)).sendKeys(password);
     }
-
-    // --- МЕТОДЫ-ОБЁРТКИ ДЛЯ СОВМЕСТИМОСТИ (Чтобы не было ошибок Cannot resolve) ---
 
     /**
      * Заполняет всю форму регистрации одним вызовом.
-     * Вызывает существующие методы enterName, enterEmail, enterPassword.
      */
+    @Step("Заполнение формы регистрации")
     public void fillRegistrationForm(String name, String email, String password) {
         enterName(name);
         enterEmail(email);
@@ -90,25 +107,22 @@ public class RegisterPage {
 
     /**
      * Отправляет форму регистрации.
-     * Просто вызывает существующий метод clickRegister().
      */
+    @Step("Отправка формы регистрации")
     public void submitRegistration() {
         clickRegister();
     }
 
     /**
      * Получает текст сообщения об ошибке.
-     * Если ошибки нет, возвращает пустую строку (чтобы тест не падал).
      */
+    @Step("Получение текста ошибки")
     public String getErrorMessageText() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5)); // Короткое ожидание для ошибки
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
         try {
-            WebElement errorElement = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.xpath(PageLocators.REGISTRATION_ERROR_MESSAGE)
-            ));
-            return errorElement.getText();
+            wait.until(ExpectedConditions.visibilityOf(errorMessageElement));
+            return errorMessageElement.getText();
         } catch (Exception e) {
-            // Если ошибки нет или она не появилась за 5 секунд, возвращаем пустую строку
             return "";
         }
     }

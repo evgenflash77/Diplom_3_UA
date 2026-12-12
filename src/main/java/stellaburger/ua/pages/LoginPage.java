@@ -1,99 +1,114 @@
 package stellaburger.ua.pages;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import stellaburger.ua.data.PageLocators;
-import stellaburger.ua.pages.RegisterPage;
-
 import java.time.Duration;
 
 public class LoginPage {
-    private WebDriver driver;
-    private static final String BASE_URL = "https://qa-stellarburgers.education-services.ru/";
+    private final WebDriver driver;
+
+    // Локаторы элементов формы логина
+    @FindBy(xpath = "//label[contains(text(), 'Email')]/following-sibling::input[1]")
+    private WebElement emailField;
+
+    @FindBy(xpath = "//label[contains(text(), 'Пароль')]/following-sibling::input[1]")
+    private WebElement passwordField;
+
+    @FindBy(xpath = "//button[contains(normalize-space(), 'Войти')]")
+    private WebElement submitButton;
+
+    @FindBy(xpath = "//a[@href='/register']")
+    private WebElement registrationLink;
 
     public LoginPage(WebDriver driver) {
         this.driver = driver;
+        PageFactory.initElements(driver, this);
     }
 
     /**
-     * Сценарий: с главной страницы → на страницу логина (через ссылку «Войти в аккаунт»)
-     */
-    public RegisterPage navigateToRegistration() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-        driver.get(BASE_URL);
-
-        WebElement mainLoginBtn = wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.MAIN_PAGE_LOGIN_ACCOUNT_BUTTON)
-        ));
-        mainLoginBtn.click();
-
-        wait.until(d -> d.getCurrentUrl().contains("/login"));
-
-        WebElement regLink = wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.REGISTRATION_BUTTON)
-        ));
-        regLink.click();
-
-        wait.until(d -> d.getCurrentUrl().contains("/register"));
-        return new RegisterPage(driver);
-    }
-
-    /**
-     * Проверка: видна ли форма входа (поле Email)?
-     * Используется в тесте регистрации.
+     * Проверяет, загрузилась ли форма входа (по видимости поля Email)
      */
     public boolean isLoginFormDisplayed() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         try {
-            wait.until(ExpectedConditions.visibilityOf(
-                    driver.findElement(By.xpath(PageLocators.LOGIN_PAGE_EMAIL_FIELD))
-            ));
+            wait.until(ExpectedConditions.visibilityOf(emailField));
             return true;
         } catch (Exception e) {
             return false;
         }
     }
 
-    // --- Методы для авторизации ---
-
     /**
-     * Ввод email в поле формы логина
+     * Вводит email в поле формы
      */
-    public LoginPage enterEmail(String email) {
-        WebElement emailInput = driver.findElement(By.xpath(PageLocators.LOGIN_PAGE_EMAIL_FIELD));
-        emailInput.clear();
-        emailInput.sendKeys(email);
-        return this;
+    public void enterEmail(String email) {
+        emailField.clear();
+        emailField.sendKeys(email);
     }
 
     /**
-     * Ввод пароля в поле формы логина
+     * Вводит пароль в поле формы
      */
-    public LoginPage enterPassword(String password) {
-        WebElement passwordInput = driver.findElement(By.xpath(PageLocators.LOGIN_PAGE_PASSWORD_FIELD));
-        passwordInput.clear();
-        passwordInput.sendKeys(password);
-        return this;
+    public void enterPassword(String password) {
+        passwordField.clear();
+        passwordField.sendKeys(password);
     }
 
     /**
-     * Клик по кнопке «Войти» на странице логина
+     * Кликает по кнопке «Войти» после ожидания её кликабельности
      */
-    public LoginPage clickSubmit() {
-        WebElement submitButton = driver.findElement(By.xpath(PageLocators.LOGIN_PAGE_SUBMIT_BUTTON));
+    public void clickSubmit() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.elementToBeClickable(submitButton));
         submitButton.click();
-        return this;
     }
 
     /**
-     * Полный метод авторизации: email + пароль + клик по кнопке
+     * Полный сценарий авторизации: ввод email, пароля и клик по кнопке «Войти»
      */
-    public void loginWithCredentials(String email, String password) {
+    public void login(String email, String password) {
         enterEmail(email);
         enterPassword(password);
         clickSubmit();
+    }
+
+    /**
+     * Сценарий: с главной страницы → на страницу логина → переход к регистрации
+     */
+    public RegisterPage navigateToRegistration() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+        driver.get("https://qa-stellarburgers.education-services.ru/");
+
+        // Ждём и кликаем кнопку «Войти в аккаунт» на главной странице
+        wait.until(ExpectedConditions.elementToBeClickable(
+                driver.findElement(By.xpath("//button[contains(normalize-space(), 'Войти в аккаунт')]"))
+        ));
+        driver.findElement(By.xpath("//button[contains(normalize-space(), 'Войти в аккаунт')]")).click();
+
+        // Ждём загрузки страницы логина
+        wait.until(d -> d.getCurrentUrl().contains("/login"));
+
+        // Ждём и кликаем ссылку «Регистрация»
+        wait.until(ExpectedConditions.elementToBeClickable(registrationLink));
+        registrationLink.click();
+
+        // Ждём перехода на страницу регистрации
+        wait.until(d -> d.getCurrentUrl().contains("/register"));
+        return new RegisterPage(driver);
+    }
+    @FindBy(css = "a.Auth_link__1fOlj[href='/forgot-password']")
+    private WebElement forgotPasswordLink;
+
+    @Step("Клик по ссылке «Восстановить пароль»")
+    public void clickForgotPasswordLink() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.elementToBeClickable(forgotPasswordLink));
+        forgotPasswordLink.click();
     }
 }

@@ -48,16 +48,34 @@ public class LoginPageTestTest {
         runScenario();
     }
 
-    @Step("Запуск сценария: открытие страницы, вход и проверка доступности кнопки заказа")
+    @Step("Запуск сценария: открытие страницы, ввод данных, вход и проверка кнопки заказа")
     private void runScenario() {
+        // 1. Открываем страницу логина
         driver.get(BASE_URL);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+        System.out.println("Текущий URL: " + driver.getCurrentUrl());
+        System.out.println("Заголовок: " + driver.getTitle());
 
+        // 2. Создаем объекты страниц
         LoginPage loginPage = new LoginPage(driver);
 
+        // 3. ПРОВЕРЯЕМ, что форма входа загрузилась (поле Email видно)
+        if (!loginPage.isLoginFormDisplayed()) {
+            throw new IllegalStateException("Форма входа не загрузилась!");
+        }
+
+        // 4. ВВОДИМ ДАННЫЕ и ВХОДИМ (это критически важно!)
+        loginPage.enterEmail(testEmail);
+        loginPage.enterPassword(testPassword);
+        loginPage.clickSubmit();
+
+        // 5. Создаем объект страницы профиля (она появляется только после входа)
         PageProfile profilePage = new PageProfile(driver);
+
+        // 6. ТЕПЕРЬ ждём кнопку «Оформить заказ» (она есть только после входа)
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
         wait.until(driver1 -> profilePage.isOrderButtonVisible());
 
+        // 7. Финальная проверка
         assert profilePage.isOrderButtonVisible() : "Кнопка 'Оформить заказ' не найдена. Вход не выполнен.";
     }
 

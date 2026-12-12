@@ -5,19 +5,15 @@ import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
+import org.openqa.selenium.WebDriver;
 import stellaburger.ua.DriverFactory;
-import stellaburger.ua.pages.HomePage;
 import stellaburger.ua.pages.LoginPage;
 import stellaburger.ua.pages.PageProfile;
 import stellaburger.ua.createuser.UserApiClient;
-
+import stellaburger.ua.UrlNavigate;
 
 public class LoginViaPersonalAccountButtonTest {
 
@@ -34,7 +30,6 @@ public class LoginViaPersonalAccountButtonTest {
         testEmail = "test_user_" + System.currentTimeMillis() + "@example.com";
         testPassword = "password";
 
-        // Создаём пользователя один раз перед всеми прогонами
         try {
             userApiClient.createUser(testEmail, testPassword);
             userCreated = true;
@@ -67,20 +62,18 @@ public class LoginViaPersonalAccountButtonTest {
 
     @Step("Сценарий: Вход через кнопку 'Личный кабинет'")
     private void runScenario() {
-        driver.get(BASE_URL);
+        // 1. Навигация с главной страницы к личному кабинету
+        UrlNavigate navigate = new UrlNavigate(driver);
+        navigate.fromHomeToLoginViaPersonalAccount();
 
-        HomePage homePage = new HomePage(driver);
-        homePage.clickPersonalAccountButton(); // Теперь использует константу
-
+        // 2. Ввод данных и вход
         LoginPage loginPage = new LoginPage(driver);
         loginPage.enterEmail(testEmail);
         loginPage.enterPassword(testPassword);
         loginPage.clickSubmit();
 
+        // 3. Проверка успешного входа — кнопка «Оформить заказ» должна быть видна
         PageProfile profilePage = new PageProfile(driver);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-        wait.until(ExpectedConditions.visibilityOf(profilePage.getOrderButton()));
-
         assert profilePage.isOrderButtonVisible() : "Кнопка 'Оформить заказ' не найдена. Вход не выполнен.";
     }
 

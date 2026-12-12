@@ -5,43 +5,44 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import java.time.Duration;
 
-import stellaburger.ua.data.PageLocators;
+import java.time.Duration;
 
 public class PageProfile {
     private final WebDriver driver;
 
+
+    private static final String ORDER_BUTTON_XPATH =
+            "//button[contains(@class, 'button_button__33qZ0') " +
+                    "and contains(@class, 'button_button_type_primary__1O7Bx') " +
+                    "and contains(@class, 'button_button_size_large__G21Vg')]";
+
     public PageProfile(WebDriver driver) {
         this.driver = driver;
+        // PageFactory здесь НЕ нужен, так как мы не используем @FindBy
     }
 
     /**
      * Получает элемент кнопки «Оформить заказ».
-     * Использует ожидание: элемент должен быть видимым и кликабельным.
-     * Время ожидания увеличено до 30 сек, чтобы учесть загрузку профиля после входа.
+     * Ищет элемент динамически в момент вызова с долгим ожиданием.
      */
     public WebElement getOrderButton() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-
-        // ВАЖНО: Используем именно PROFILE_ORDER_BUTTON (без лишнего "_PAGE_")
+        // Ищем элемент именно здесь, когда он уже должен быть готов
         return wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath(PageLocators.PROFILE_ORDER_BUTTON)
+                By.xpath(ORDER_BUTTON_XPATH)
         ));
     }
 
     /**
      * Проверяет, видна ли кнопка «Оформить заказ».
-     * Возвращает true, если кнопка найдена и видна, иначе false.
-     * Не выбрасывает ошибку, если кнопка еще не загрузилась.
      */
     public boolean isOrderButtonVisible() {
         try {
             WebElement button = getOrderButton();
             return button.isDisplayed();
         } catch (Exception e) {
-            // Если элемент не найден за 30 секунд или не кликабельен — возвращаем false
             return false;
         }
     }
-}
+} 

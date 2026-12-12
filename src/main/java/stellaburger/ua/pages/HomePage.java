@@ -29,11 +29,7 @@ public class HomePage {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         wait.until(ExpectedConditions.elementToBeClickable(constructorLink));
         constructorLink.click();
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // Убрали Thread.sleep(1000) — теперь ожидание управляемое
     }
 
     public void clickLoginLink() {
@@ -65,4 +61,5 @@ public class HomePage {
             return false;
         }
     }
+
 }

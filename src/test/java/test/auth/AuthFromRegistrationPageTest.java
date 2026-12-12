@@ -71,39 +71,58 @@ public class AuthFromRegistrationPageTest {
     private void runScenario() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 
-        // 1. Главная → Клик «Войти в аккаунт»
+        // Вызываем отдельные шаги — каждый из них будет отдельным пунктом в отчёте Allure
+        navigateToLoginPage(wait);
+        goToRegistrationPage();
+        fillRegistrationFormData();
+        submitRegistrationForm();
+        waitForLoginRedirect(wait);
+        loginWithCredentials(wait);
+        verifySuccessfulLogin(wait);
+    }
+
+    @Step("Переход с главной страницы к форме логина")
+    private void navigateToLoginPage(WebDriverWait wait) {
         driver.get(BASE_URL);
         urlNavigate.fromHomeToLogin();
+    }
 
-        // 2. Страница ЛОГИНА → Клик ссылки «Зарегистрироваться»
+    @Step("Переход к странице регистрации")
+    private void goToRegistrationPage() {
         RegisterPage registerPage = new RegisterPage(driver);
         registerPage.clickRegistrationLink();
+    }
 
-        // 3. Страница ФОРМЫ → Заполняем данные
+    @Step("Заполнение формы регистрации")
+    private void fillRegistrationFormData() {
+        RegisterPage registerPage = new RegisterPage(driver);
         registerPage.fillRegistrationForm(testName, testEmail, testPassword);
+    }
 
-        // 4. Страница ФОРМЫ → Клик кнопки «Зарегистрироваться»
+    @Step("Отправка формы регистрации")
+    private void submitRegistrationForm() {
+        RegisterPage registerPage = new RegisterPage(driver);
         registerPage.submitRegistration();
+    }
 
-        // 5. Ждём редирект на страницу логина после регистрации
+    @Step("Ожидание редиректа после регистрации")
+    private void waitForLoginRedirect(WebDriverWait wait) {
         wait.until(ExpectedConditions.urlContains("/login"));
+    }
 
-        // 6. Страница ЛОГИНА → Входим в систему
+    @Step("Авторизация с созданными данными")
+    private void loginWithCredentials(WebDriverWait wait) {
         LoginPage loginPage = new LoginPage(driver);
         loginPage.enterEmail(testEmail);
         loginPage.enterPassword(testPassword);
         loginPage.clickSubmit();
+    }
 
-        // 7. ГЛАВНЫЙ ШАГ: Ждём появления кнопки «Оформить заказ»
-        // Это доказывает, что вход успешен, даже если URL не изменился.
+    @Step("Проверка успешного входа по наличию кнопки 'Оформить заказ'")
+    private void verifySuccessfulLogin(WebDriverWait wait) {
         PageProfile profilePage = new PageProfile(driver);
-
-        // Используем тот же надежный паттерн, что и в рабочем тесте:
         wait.until(ExpectedConditions.visibilityOf(profilePage.getOrderButton()));
-
-        // 8. Финальная проверка (дублирующая, но для ясности)
         assert profilePage.isOrderButtonVisible() : "Кнопка 'Оформить заказ' не найдена. Вход не выполнен.";
-
         System.out.println("✅ Тест пройден успешно! Кнопка 'Оформить заказ' найдена.");
     }
 }

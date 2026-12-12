@@ -1,18 +1,27 @@
 package stellaburger.ua.pages;
+
+import io.qameta.allure.Step;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
 import java.time.Duration;
 
 public class ConstructorPage {
     private final WebDriver driver;
 
-    // Локаторы неактивных вкладок
+    // Все локаторы только через @FindBy
+    @FindBy(css = "a[aria-current='page']")
+    private WebElement constructorLink;
+
     @FindBy(xpath = "//div[not(contains(@class, 'tab_tab_type_current__')) and .//span[text()='Соусы']]")
     private WebElement inactiveSauceTab;
+
+    @FindBy(xpath = "//div[contains(@class, 'tab_tab_type_current__') and .//span[text()='Соусы']]")
+    private WebElement activeSauceTab;
 
     @FindBy(xpath = "//div[not(contains(@class, 'tab_tab_type_current__')) and .//span[text()='Булки']]")
     private WebElement inactiveBunTab;
@@ -25,34 +34,38 @@ public class ConstructorPage {
         PageFactory.initElements(driver, this);
     }
 
-    /**
-     * Кликает по вкладке «Соусы»
-     */
+    @Step("Переход в раздел Конструктор")
+    public void navigateToConstructor() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.elementToBeClickable(constructorLink)).click();
+
+        // Ждём, пока отрисуются вкладки конструктора
+        wait.until(ExpectedConditions.visibilityOf(inactiveSauceTab));
+    }
+
+    @Step("Клик по вкладке «Соусы»")
     public void clickSauceTab() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        wait.until(ExpectedConditions.elementToBeClickable(inactiveSauceTab));
-        inactiveSauceTab.click();
+        clickTab(inactiveSauceTab, "Соусы");
     }
 
-    /**
-     * Кликает по вкладке «Булки»
-     */
+    @Step("Клик по вкладке «Булки»")
     public void clickBunTab() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        wait.until(ExpectedConditions.elementToBeClickable(inactiveBunTab));
-        inactiveBunTab.click();
+        clickTab(inactiveBunTab, "Булки");
     }
 
-    /**
-     * Кликает по вкладке «Начинки»
-     */
+    @Step("Клик по вкладке «Начинки»")
     public void clickIngredientsTab() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        wait.until(ExpectedConditions.elementToBeClickable(inactiveIngredientsTab));
-        inactiveIngredientsTab.click();
+        clickTab(inactiveIngredientsTab, "Начинки");
     }
 
-    // Геттеры для использования в тестах
+    @Step("Проверка активности вкладки «Соусы»")
+    public void verifySauceTabIsActive() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.visibilityOf(activeSauceTab));
+        System.out.println("✅ Вкладка 'Соусы' успешно активирована.");
+    }
+
+    // Геттеры для доступа к элементам вкладок
     public WebElement getInactiveSauceTab() {
         return inactiveSauceTab;
     }
@@ -63,5 +76,12 @@ public class ConstructorPage {
 
     public WebElement getInactiveIngredientsTab() {
         return inactiveIngredientsTab;
+    }
+
+    private void clickTab(WebElement tabElement, String tabName) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.elementToBeClickable(tabElement));
+        tabElement.click();
+        System.out.println("Клик по вкладке: " + tabName);
     }
 }
