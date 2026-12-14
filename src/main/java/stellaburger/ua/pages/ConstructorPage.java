@@ -20,7 +20,7 @@ public class ConstructorPage {
     @FindBy(xpath = "//div[not(contains(@class, 'tab_tab_type_current__')) and .//span[text()='Соусы']]")
     private WebElement inactiveSauceTab;
 
-    @FindBy(xpath = "//div[contains(@class, 'tab_tab_type_current__') and .//span[text()='Соусы']]")
+    @FindBy(css = ".tab_tab_type_current__2BEPc")
     private WebElement activeSauceTab;
 
     @FindBy(xpath = "//div[not(contains(@class, 'tab_tab_type_current__')) and .//span[text()='Булки']]")

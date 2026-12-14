@@ -31,9 +31,7 @@ public class LoginPage {
         PageFactory.initElements(driver, this);
     }
 
-    /**
-     * Проверяет, загрузилась ли форма входа (по видимости поля Email)
-     */
+    @Step("Проверка отображения формы входа")
     public boolean isLoginFormDisplayed() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         try {
@@ -44,43 +42,33 @@ public class LoginPage {
         }
     }
 
-    /**
-     * Вводит email в поле формы
-     */
+    @Step("Ввод email: {0}")
     public void enterEmail(String email) {
         emailField.clear();
         emailField.sendKeys(email);
     }
 
-    /**
-     * Вводит пароль в поле формы
-     */
+    @Step("Ввод пароля: {0}")
     public void enterPassword(String password) {
         passwordField.clear();
         passwordField.sendKeys(password);
     }
 
-    /**
-     * Кликает по кнопке «Войти» после ожидания её кликабельности
-     */
+    @Step("Клик по кнопке «Войти»")
     public void clickSubmit() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.elementToBeClickable(submitButton));
         submitButton.click();
     }
 
-    /**
-     * Полный сценарий авторизации: ввод email, пароля и клик по кнопке «Войти»
-     */
+    @Step("Авторизация с email: {0} и паролем: {1}")
     public void login(String email, String password) {
         enterEmail(email);
         enterPassword(password);
         clickSubmit();
     }
 
-    /**
-     * Сценарий: с главной страницы → на страницу логина → переход к регистрации
-     */
+    @Step("Переход с главной страницы к регистрации")
     public RegisterPage navigateToRegistration() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
         driver.get("https://qa-stellarburgers.education-services.ru/");
@@ -102,6 +90,7 @@ public class LoginPage {
         wait.until(d -> d.getCurrentUrl().contains("/register"));
         return new RegisterPage(driver);
     }
+
     @FindBy(css = "a.Auth_link__1fOlj[href='/forgot-password']")
     private WebElement forgotPasswordLink;
 

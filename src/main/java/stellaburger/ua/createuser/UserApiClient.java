@@ -1,14 +1,15 @@
 package stellaburger.ua.createuser;
-
-
+import io.qameta.allure.Step;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import static io.restassured.RestAssured.given;
 
+
+
 public class UserApiClient {
 
+    @Step("Создание пользователя с email: {0} и паролем: {1}")
     public void createUser(String email, String password) {
-       
         UserData userData = new UserData(
                 email,
                 password,
@@ -19,7 +20,7 @@ public class UserApiClient {
 
         Response response = given()
                 .contentType(ContentType.JSON)
-                .body(userData) // Передаем объект, а не строку
+                .body(userData)
                 .post("https://qa-stellarburgers.education-services.ru/api/auth/register");
 
         System.out.println("🔢 Статус ответа API: " + response.statusCode());
@@ -31,8 +32,8 @@ public class UserApiClient {
         }
     }
 
+    @Step("Удаление пользователя с email: {0}")
     public void deleteUser(String email) {
-        // Для delete тоже лучше использовать объект, если API ожидает JSON
         UserData userData = new UserData(email, "123456", null);
 
         Response response = given()
@@ -42,9 +43,8 @@ public class UserApiClient {
 
         System.out.println("🗑️ Удаление пользователя. Статус: " + response.statusCode());
 
-
         if (response.statusCode() != 200) {
             throw new RuntimeException("❌ Ошибка удаления пользователя. Статус: " + response.statusCode());
         }
     }
-}
+} 

@@ -5,12 +5,7 @@ import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import java.time.Duration;
-import java.util.Arrays;
-import java.util.List;
-
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import stellaburger.ua.DriverFactory;
 import stellaburger.ua.UrlNavigate;
@@ -18,6 +13,10 @@ import stellaburger.ua.createuser.UserApiClient;
 import stellaburger.ua.pages.ForgotPasswordPage;
 import stellaburger.ua.pages.LoginPage;
 import stellaburger.ua.pages.PageProfile;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
 
 public class PasswordRecoveryTest {
 
@@ -47,26 +46,24 @@ public class PasswordRecoveryTest {
         for (String browserName : browsers) {
             System.out.println("--- Запуск теста в браузере: " + browserName + " ---");
 
+            // Получаем драйвер через твою фабрику
             driver = DriverFactory.getDriver(browserName);
             urlNavigate = new UrlNavigate(driver);
 
-            try {
-                runScenario();
-            } finally {
-                if (driver != null) {
-                    driver.quit();
-                    driver = null;
-                }
-            }
+            // Запускаем сценарий
+            runScenario();
+
+            // ВАЖНО: НЕ делаем driver.quit() здесь!
+            // Очистка будет в @After после завершения всего теста
         }
     }
 
-    @Step("Запуск сценария проверки восстановления пароля")
+    @Step("Сценарий: восстановление пароля и вход под пользователем {0}")
     private void runScenario() {
-        // 1. Открываем главную страницу
+        // 1. Открываем страницу логина
         driver.get(BASE_URL);
 
-        // 2. Переходим на страницу логина
+        // 2. Переходим на страницу логина (если нужно)
         urlNavigate.fromHomeToLogin();
 
         // 3. Кликаем ссылку «Забыли пароль»
@@ -89,24 +86,24 @@ public class PasswordRecoveryTest {
         loginPage.enterPassword(testPassword);
         loginPage.clickSubmit();
 
-
-
-
-        // 9. Проверяем наличие кнопки «Оформить заказ»
+        // 8. Проверяем наличие кнопки «Оформить заказ»
         PageProfile profilePage = new PageProfile(driver);
+        wait.until(d -> profilePage.isOrderButtonVisible());
 
-
-        // 10. Финальная проверка
+        // 9. Финальная проверка
         assert profilePage.isOrderButtonVisible() :
                 "Кнопка 'Оформить заказ' не найдена. Вход не выполнен.";
     }
 
     @After
     public void tearDown() {
+        // Очистка: закрываем браузер (один раз, после цикла)
         if (driver != null) {
             driver.quit();
+            driver = null;
         }
 
+        // Очистка: удаляем пользователя
         if (userCreated) {
             try {
                 userApiClient.deleteUser(testEmail);
