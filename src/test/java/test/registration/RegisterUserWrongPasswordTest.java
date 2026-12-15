@@ -27,22 +27,20 @@ public class RegisterUserWrongPasswordTest {
     }
 
     @Test
-    @DisplayName("TC-005: Проверка ошибки при коротком пароле (Chrome)")
-    @Description("Сценарий: Главная -> Логин -> Регистрация -> Ввод пароля '123' -> Проверка сообщения об ошибке в Chrome")
-    public void testRegistrationWithShortPasswordInChrome() {
-        runScenario("chrome");
-    }
-
-    @Test
-    @DisplayName("TC-006: Проверка ошибки при коротком пароле (Yandex)")
-    @Description("Сценарий: Главная -> Логин -> Регистрация -> Ввод пароля '123' -> Проверка сообщения об ошибке в Yandex Browser")
-    public void testRegistrationWithShortPasswordInYandex() {
-        runScenario("yandex");
+    @DisplayName("TC-005: Проверка ошибки при коротком пароле (кроссбраузерное тестирование)")
+    @Description("Сценарий: Главная → Логин → Регистрация → Ввод пароля '123' → Проверка сообщения об ошибке в выбранном браузере")
+    public void testPasswordValidationScenario() {
+        runScenario();
     }
 
     @Step("Запуск сценария валидации пароля в браузере: {browserName}")
-    private void runScenario(String browserName) {
-        driver = DriverFactory.getDriver(browserName);
+    private void runScenario() {
+        // Определяем браузер из системной переменной, по умолчанию — Chrome
+        String browser = System.getProperty("BROWSER", "chrome");
+
+        // Создаём драйвер через фабрику
+        driver = DriverFactory.getDriver(browser);
+
         navigateToRegistrationPage();
         fillRegistrationFormWithShortPassword();
         submitRegistrationForm();
@@ -73,7 +71,6 @@ public class RegisterUserWrongPasswordTest {
     @Step("Проверка отображения сообщения об ошибке")
     private void verifyErrorMessageAppeared() {
         String errorMessageText = registerPage.getErrorMessageText();
-
 
         assertTrue("Сообщение об ошибке не появилось на странице", !errorMessageText.isEmpty());
 

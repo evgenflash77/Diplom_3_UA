@@ -10,20 +10,29 @@ public class DriverFactory {
         switch (browserName.toLowerCase()) {
             case "yandex":
                 ChromeOptions yandexOptions = new ChromeOptions();
-                // Указываем путь к исполняемому файлу Яндекс Браузера
-                yandexOptions.setBinary("C:/Program Files/Yandex/YandexBrowser/Application/browser.exe");
-                // КРИТИЧЕСКИ ВАЖНО: скрывает факт автоматизации, иначе сайт закроет окно
+
+
+                String path1 = "C:/Program Files/Yandex/YandexBrowser/Application/browser.exe";
+
+                String path2 = "C:/Program Files (x86)/Yandex/YandexBrowser/Application/browser.exe";
+
+                yandexOptions.setBinary(path1);
+
                 yandexOptions.addArguments("--disable-blink-features=AutomationControlled");
+                yandexOptions.addArguments("--no-sandbox");
+                yandexOptions.addArguments("--disable-dev-shm-usage");
+
                 return new ChromeDriver(yandexOptions);
 
             case "chrome":
                 ChromeOptions chromeOptions = new ChromeOptions();
-                // Тоже скрываем автоматизацию для Chrome
                 chromeOptions.addArguments("--disable-blink-features=AutomationControlled");
+                chromeOptions.addArguments("--no-sandbox");
+                chromeOptions.addArguments("--disable-dev-shm-usage");
                 return new ChromeDriver(chromeOptions);
 
             default:
                 throw new IllegalArgumentException("Неизвестный браузер: " + browserName);
         }
     }
-}
+} 

@@ -1,4 +1,5 @@
 package test.constructor;
+
 import io.qameta.allure.Description;
 import io.qameta.allure.Step;
 import io.qameta.allure.junit4.DisplayName;
@@ -23,7 +24,9 @@ public class ConstructorBunsTabTest {
 
     @Before
     public void setUp() {
-        driver = DriverFactory.getDriver("chrome");
+        String browser = System.getProperty("BROWSER", "chrome");
+        driver = DriverFactory.getDriver(browser);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         driver.get(BASE_URL);
     }
 
@@ -38,34 +41,13 @@ public class ConstructorBunsTabTest {
         }
     }
 
-    /**
-     * Тест: Проверка перехода в конструктор и переключения вкладок в Chrome
-     */
+
     @Test
-    @DisplayName("TC-001: Конструктор бургеров (Google Chrome)")
-    @Description("Проверяет переход в конструктор бургеров и переключение между вкладками 'Булки', 'Соусы', 'Начинки' в браузере Chrome.")
-    public void testClicksInChrome() {
+    @DisplayName("TC-001: Конструктор бургеров (Кроссбраузерное тестирование)")
+    @Description("Проверяет переход в конструктор бургеров и переключение между вкладками 'Булки', 'Соусы', 'Начинки'. " +
+            "Браузер выбирается динамически (Chrome/Yandex) через переменную BROWSER.")
+    public void testFullConstructorScenario() {
         runFullScenario();
-    }
-
-    /**
-     * Тест: Проверка перехода в конструктор и переключения вкладок в Яндекс Браузере
-     */
-    @Test
-    @DisplayName("TC-002: Конструктор бургеров (Яндекс Браузер)")
-    @Description("Проверяет переход в конструктор бургеров и переключение между вкладками 'Булки', 'Соусы', 'Начинки' в Яндекс Браузере.")
-    public void testClicksInYandex() {
-        // Пересоздаём драйвер для Yandex
-        driver = DriverFactory.getDriver("yandex");
-        driver.get(BASE_URL);
-
-        try {
-            runFullScenario();
-        } finally {
-            if (driver != null) {
-                driver.quit();
-            }
-        }
     }
 
     @Step("Сценарий: Переход в конструктор и проверка вкладок")
@@ -81,28 +63,22 @@ public class ConstructorBunsTabTest {
     private void navigateToConstructor() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-        // Проверяем, что мы на главной странице
+        // Проверка URL (на случай редиректов)
         if (!driver.getCurrentUrl().contains("stellarburgers")) {
             driver.get(BASE_URL);
         }
 
-        // Ждём кликабельности кнопки «Конструктор» и кликаем
+
         wait.until(ExpectedConditions.elementToBeClickable(homePage.getConstructorLink()))
                 .click();
 
-        // Пауза для React-приложения: даём время отрендериться вкладкам
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 
     @Step("Шаг 2: Проверка переключения вкладок")
     private void verifyTabsSwitching() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-        // Кликаем по каждой вкладке с ожиданием кликабельности
+
         wait.until(ExpectedConditions.elementToBeClickable(constructorPage.getInactiveSauceTab()))
                 .click();
 

@@ -24,8 +24,15 @@ public class RegistrationUserTest {
 
     @Before
     public void setUp() {
-        // Инициализация для Chrome (будет перезаписана в тесте для Yandex)
-        driver = DriverFactory.getDriver("chrome");
+        // ВЫБОР БРАУЗЕРА: из системной переменной BROWSER, по умолчанию "chrome"
+        String browser = System.getProperty("BROWSER", "chrome");
+
+        // Создание драйвера через фабрику
+        driver = DriverFactory.getDriver(browser);
+
+        // Установка неявного ожидания (стандартная практика, заменяет лишние sleep)
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+
         initPages();
     }
 
@@ -35,30 +42,20 @@ public class RegistrationUserTest {
         loginPage = new LoginPage(driver);
     }
 
-    @Test
-    @DisplayName("TC-REG-001: Успешная регистрация пользователя в браузере Chrome")
-    public void testSuccessfulRegistrationInChrome() {
-        runRegistrationFlow("Chrome");
-    }
 
     @Test
-    @DisplayName("TC-REG-002: Успешная регистрация пользователя в браузере Yandex")
-    public void testSuccessfulRegistrationInYandex() {
-        // Пересоздаем драйвер и страницы для другого браузера
-        driver = DriverFactory.getDriver("yandex");
-        initPages();
-        runRegistrationFlow("Yandex");
+    @DisplayName("TC-REG-001: Успешная регистрация пользователя (кроссбраузерное тестирование)")
+    @Step("Основной сценарий: Успешная регистрация")
+    public void testSuccessfulRegistration() {
+        runRegistrationFlow();
     }
 
-    /**
-     * Основной метод-оркестратор. Он просто вызывает шаги.
-     * Сам по себе он не содержит логики, только порядок.
-     */
-    private void runRegistrationFlow(String browserName) {
+
+    private void runRegistrationFlow() {
         navigateToRegistrationPage();
-        fillAndSubmitRegistrationForm(browserName);
+        fillAndSubmitRegistrationForm();
         waitForRedirectToLogin();
-        verifyLoginFormIsDisplayed(browserName);
+        verifyLoginFormIsDisplayed();
     }
 
     @Step("Шаг 1: Переход на страницу регистрации")
@@ -68,7 +65,7 @@ public class RegistrationUserTest {
     }
 
     @Step("Шаг 2: Заполнение формы регистрации и отправка")
-    private void fillAndSubmitRegistrationForm(String browserName) {
+    private void fillAndSubmitRegistrationForm() {
         long timestamp = System.currentTimeMillis();
         String testEmail = "maksi_test_" + timestamp + "@example.com";
         String testPassword = "SecurePass123";
@@ -78,9 +75,9 @@ public class RegistrationUserTest {
         registerPage.enterPassword(testPassword);
         registerPage.clickLoginButton();
 
-        System.out.println("✅ Форма регистрации заполнена и отправлена в браузере: " + browserName);
+        System.out.println("✅ Форма регистрации заполнена и отправлена.");
 
-        // Сохраняем данные для отчёта, если понадобится
+        // Сохраняем данные для отчёта
         Allure.parameter("Email", testEmail);
         Allure.parameter("Password", testPassword);
     }
@@ -93,21 +90,25 @@ public class RegistrationUserTest {
     }
 
     @Step("Шаг 4: Проверка отображения формы входа (успешность регистрации)")
-    private void verifyLoginFormIsDisplayed(String browserName) {
+    private void verifyLoginFormIsDisplayed() {
         boolean isFormVisible = loginPage.isLoginFormDisplayed();
 
         if (!isFormVisible) {
-            throw new AssertionError("❌ Форма входа НЕ отображается после регистрации в браузере: " + browserName);
+            throw new AssertionError("❌ Форма входа НЕ отображается после регистрации.");
         }
 
-        System.out.println("✅ Успешная регистрация подтверждена в браузере: " + browserName);
+        System.out.println("✅ Успешная регистрация подтверждена.");
     }
 
     @After
     public void tearDown() {
         if (driver != null) {
-            driver.quit();
-            System.out.println("🏁 Браузер закрыт после теста");
+            try {
+                driver.quit();
+                System.out.println("🏁 Браузер закрыт после теста");
+            } catch (Exception e) {
+                System.out.println("⚠️ Ошибка при закрытии браузера: " + e.getMessage());
+            }
         }
     }
 } 

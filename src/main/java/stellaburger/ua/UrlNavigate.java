@@ -1,13 +1,24 @@
 package stellaburger.ua;
 
 import org.openqa.selenium.WebDriver;
-import stellaburger.ua.pages.HomePage;
 
 public class UrlNavigate {
-    private WebDriver driver;
+    private final WebDriver driver;
 
     public UrlNavigate(WebDriver driver) {
         this.driver = driver;
+    }
+
+    // Метод для передачи драйвера в страницы (Page Objects)
+    public WebDriver getDriver() {
+        return driver;
+    }
+
+    // Метод для корректного закрытия браузера из теста
+    public void quit() {
+        if (driver != null) {
+            driver.quit();
+        }
     }
 
     public void toHomePage() {
@@ -27,8 +38,8 @@ public class UrlNavigate {
      */
     public void fromHomeToLogin() {
         toHomePage();
-        HomePage homePage = new HomePage(driver);
-        homePage.clickLoginLink(); // Теперь метод существует!
+        stellaburger.ua.pages.HomePage homePage = new stellaburger.ua.pages.HomePage(driver);
+        homePage.clickLoginLink();
     }
 
     /**
@@ -36,7 +47,7 @@ public class UrlNavigate {
      */
     public void fromHomeToLoginViaPersonalAccount() {
         toHomePage();
-        HomePage homePage = new HomePage(driver);
+        stellaburger.ua.pages.HomePage homePage = new stellaburger.ua.pages.HomePage(driver);
         homePage.clickPersonalAccountButton();
     }
 
@@ -45,7 +56,7 @@ public class UrlNavigate {
      */
     public void fromHomeToConstructor() {
         toHomePage();
-        HomePage homePage = new HomePage(driver);
+        stellaburger.ua.pages.HomePage homePage = new stellaburger.ua.pages.HomePage(driver);
         homePage.clickConstructorLink();
     }
 } 
