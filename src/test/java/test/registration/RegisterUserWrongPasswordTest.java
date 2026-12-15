@@ -35,7 +35,7 @@ public class RegisterUserWrongPasswordTest {
 
     @Step("Запуск сценария валидации пароля в браузере: {browserName}")
     private void runScenario() {
-        // Определяем браузер из системной переменной, по умолчанию — Chrome
+
         String browser = System.getProperty("BROWSER", "chrome");
 
         // Создаём драйвер через фабрику
